@@ -1,22 +1,35 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(
-    title="ERP Comercial API",
-    version="0.1.0",
-    description="API principal del ERP Comercial"
-)
+from app.database.init_db import init_db
+from app.api.v1.endpoints.users import router as users_router
 
+app.include_router(users_router)
+
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    print("Inicializando Base de Datos...")
+
+    init_db()
+
+    yield
+
+    print("Finalizando API...")
+
+
+app = FastAPI(
+    title="ImpulsoERP",
+    version="0.1.0",
+    lifespan=lifespan,
+)
 
 @app.get("/")
 def root():
     return {
-        "mensaje": "Bienvenido al ERP Comercial",
+        "mensaje": "ImpulsoERP funcionando",
         "version": "0.1.0"
-    }
-
-
-@app.get("/health")
-def health():
-    return {
-        "status": "OK"
     }
